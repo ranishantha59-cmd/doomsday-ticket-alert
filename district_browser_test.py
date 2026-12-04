@@ -20,23 +20,31 @@ def send_telegram(message):
 
 def main():
     report = ["DISTRICT BROWSER TEST", "Avengers: Doomsday Chennai"]
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(
             viewport={"width": 390, "height": 844}
         )
+
         try:
             response = page.goto(
-                URL, wait_until="domcontentloaded", timeout=60000
+                URL,
+                wait_until="domcontentloaded",
+                timeout=60000
             )
             page.wait_for_timeout(10000)
-            report.append(f"HTTP: {response.status if response else 'No response'}")
-            report.append(f"Title: {await page.title()}")
-            body = await page.locator("body").inner_text()
+
+            report.append(
+                f"HTTP: {response.status if response else 'No response'}"
+            )
+            report.append(f"Title: {page.title()}")
+
+            body = page.locator("body").inner_text()
             report.append("PAGE TEXT:")
             report.append(re.sub(r"\s+", " ", body)[:2500])
 
-            colors = await page.locator(
+            colors = page.locator(
                 "button, [role='button'], a"
             ).evaluate_all("""els => els
                 .filter(e => e.getBoundingClientRect().width > 0)
@@ -50,10 +58,14 @@ def main():
 
             report.append("VISIBLE BUTTON COLORS:")
             for item in colors:
-                report.append(f"{item['text']} | {item['color']}")
+                report.append(
+                    f"{item['text']} | {item['color']}"
+                )
 
         except Exception as error:
-            report.append(f"ERROR: {type(error).__name__}: {error}")
+            report.append(
+                f"ERROR: {type(error).__name__}: {error}"
+            )
 
         finally:
             browser.close()
@@ -64,4 +76,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-  
+    
