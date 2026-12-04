@@ -4,31 +4,24 @@ import json
 import urllib.request
 import urllib.parse
 
-TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-
-def telegram(method, data=None):
-    url = f"https://api.telegram.org/bot{TOKEN}/{method}"
-    payload = urllib.parse.urlencode(data or {}).encode()
-    req = urllib.request.Request(url, data=payload)
-    with urllib.request.urlopen(req, timeout=20) as response:
-        return json.loads(response.read())
-
 def main():
-    if not TOKEN:
-        raise RuntimeError("Telegram token is not configured")
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    chat_id = os.environ["TELEGRAM_CHAT_ID"]
 
-    updates = telegram("getUpdates")
-    for update in updates.get("result", []):
-        message = update.get("message", {})
-        if message.get("text") == "/start":
-            chat_id = message["chat"]["id"]
-            telegram("sendMessage", {
-                "chat_id": chat_id,
-                "text": "Doomsday Ticket Alert Bot connected! 🔔"
-            })
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
 
-    print("Telegram connection check completed.")
+    data = urllib.parse.urlencode({
+        "chat_id": chat_id,
+        "text": "🔔 DOOMSDAY ALERT SYSTEM\n\nTelegram connection successful!\nYour ticket monitoring project is ready for the next step."
+    }).encode()
+
+    request = urllib.request.Request(url, data=data)
+
+    with urllib.request.urlopen(request, timeout=20) as response:
+        result = json.loads(response.read())
+
+    print("Telegram message sent:", result["ok"])
 
 if __name__ == "__main__":
     main()
-  
+    
